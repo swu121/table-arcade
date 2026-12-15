@@ -16,10 +16,25 @@ async function drag(page, indices) {
   await page.mouse.move(first.x, first.y)
   await page.mouse.down()
   for (const i of indices.slice(1)) {
-    const at = cell(i)
-    await page.mouse.move(at.x, at.y, { steps: 4 })
+    await page.mouse.move(cell(i).x, cell(i).y, { steps: 8 })
   }
   await page.mouse.up()
+}
+
+// Presses one point inside a tile and reports whether the tile took it. Aimed
+// at the hit area itself rather than at scoring, because a long drag conflates
+// "does the edge answer" with "did the sweep clip something on the way".
+async function pressAt(page, index, { dx = 0, dy = 0 }) {
+  const box = await page.locator('.scr-grid').boundingBox()
+  const w = box.width / 4
+  const h = box.height / 4
+  const x = box.x + ((index % 4) + 0.5 + dx) * w
+  const y = box.y + (Math.floor(index / 4) + 0.5 + dy) * h
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  const lit = await page.locator('.scr-tile-on').count()
+  await page.mouse.up()
+  return lit > 0
 }
 
 // The answer key the server sent with the board, and the path that spells each
@@ -131,6 +146,17 @@ test('two tables race the same grid, and a word only scores once', async ({ floo
   expect(junk).toBeGreaterThan(0)
   await drag(a, [0, 1, 2])
   expect(await scoreOf(a)).toBeGreaterThanOrEqual(first)
+
+  // Near the edge of a tile still counts — the hit area was once a small disc
+  // around the middle and the tile felt like a dot. The corners stay dead on
+  // purpose: that is what stops a diagonal sweep picking up a tile nobody
+  // traced, so it is behaviour to pin down rather than a gap to close.
+  expect(await pressAt(a, 5, { dx: 0, dy: 0 })).toBe(true)
+  expect(await pressAt(a, 5, { dx: 0.4, dy: 0 })).toBe(true)
+  expect(await pressAt(a, 5, { dx: -0.4, dy: 0 })).toBe(true)
+  expect(await pressAt(a, 5, { dx: 0, dy: 0.4 })).toBe(true)
+  expect(await pressAt(a, 5, { dx: 0, dy: -0.4 })).toBe(true)
+  expect(await pressAt(a, 5, { dx: 0.42, dy: 0.42 })).toBe(false)
 
   // The other table's board never learned about any of it.
   await expect(b.locator('.scr-chip')).toHaveCount(0)

@@ -27,7 +27,8 @@ const COPY = {
 const DRAW_LINE = {
   connect4: 'Board filled up with nobody in four.',
   flappy: 'Both bottles went down at the same gate.',
-  stacker: 'Both towers stalled on the same row.'
+  stacker: 'Both towers stalled on the same row.',
+  scramble: 'Same words, same points, nothing in it.'
 }
 
 function Line({ result }) {
@@ -69,6 +70,41 @@ function Line({ result }) {
   )
 }
 
+// How the round actually went, side by side. Only games that keep a score
+// worth reading twice send one of these.
+function Summary({ summary, opponent }) {
+  return (
+    <div className="anim-fade-up panel mt-4 px-6 py-4" style={{ animationDelay: '190ms' }}>
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="overline">You</span>
+        <span className="overline">Table {pad(opponent)}</span>
+      </div>
+      <dl className="mt-2 flex flex-col gap-1.5">
+        {summary.rows.map((row) => {
+          const youLead = typeof row.you === 'number' && row.you > row.them
+          const themLead = typeof row.them === 'number' && row.them > row.you
+          return (
+            <div key={row.label} className="flex items-baseline gap-3">
+              <dd
+                className={`tnum flex-1 text-left text-lg font-bold ${youLead ? 'gold-text' : 'text-chalk'}`}
+              >
+                {row.you}
+              </dd>
+              <dt className="overline shrink-0 text-[0.6rem]">{row.label}</dt>
+              <dd
+                className={`tnum flex-1 text-right text-lg font-bold ${themLead ? 'text-neon' : 'text-chalk'}`}
+              >
+                {row.them}
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
+      {summary.note && <p className="mt-3 text-xs text-dim">{summary.note}</p>}
+    </div>
+  )
+}
+
 export function Result({ result, onDone, onRematch }) {
   const copy = COPY[result.outcome] ?? COPY.draw
   const won = result.outcome === 'won'
@@ -98,6 +134,10 @@ export function Result({ result, onDone, onRematch }) {
           </div>
           <div className="display text-xl text-dim">{money(result.item.price)}</div>
         </div>
+
+        {result.summary?.rows?.length > 0 && (
+          <Summary summary={result.summary} opponent={result.opponent} />
+        )}
 
         <p className="anim-fade-up mt-5 text-base leading-relaxed text-dim" style={{ animationDelay: '220ms' }}>
           <Line result={result} />

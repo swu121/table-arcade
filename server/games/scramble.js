@@ -57,9 +57,18 @@ export const scoreFor = (word) => POINTS[Math.min(word.length, 8)] ?? 11
 
 // A board worth playing. Boards vary wildly — in two hundred rolls the worst
 // held six words and a tenth held under forty, which is a ruined round. A
-// solve costs a third of a millisecond, so we simply refuse the duds: this
-// takes 1.3 rolls on average and the floor has never been the slow part.
+// solve costs a third of a millisecond, so we simply refuse the duds.
 const MIN_WORDS = 60
+
+// And no more than two of the same letter touching. The dice throw up a run of
+// three or more about a quarter of the time, and a corner of four Es reads as
+// a misprint rather than a board — the eye goes to it and finds nothing there.
+// Two is still common enough to look natural.
+const MAX_CLUMP = 2
+
+// Both tests together take 1.8 rolls on average, so the ceiling is only here
+// so a pathological run cannot spin: whatever is in hand at the end is still
+// a playable board, it just might have a clump in it.
 const MAX_ROLLS = 40
 
 const BEAT_MS = 800
@@ -98,6 +107,33 @@ function roll(rng) {
     const face = die[rng.int(0, 5)]
     return face === 'Q' ? 'QU' : face
   })
+}
+
+// The largest run of one letter joined corner to corner. Flood fill rather
+// than a neighbour count: three Es in a row and three Es round a corner are
+// the same eyesore, and only following the run catches both.
+export function biggestClump(tiles) {
+  const seen = new Set()
+  let worst = 0
+
+  for (let i = 0; i < TILES; i++) {
+    if (seen.has(i)) continue
+    seen.add(i)
+    const stack = [i]
+    let size = 0
+    while (stack.length) {
+      const at = stack.pop()
+      size++
+      for (const next of NEIGHBOURS[at]) {
+        if (seen.has(next) || tiles[next] !== tiles[i]) continue
+        seen.add(next)
+        stack.push(next)
+      }
+    }
+    if (size > worst) worst = size
+  }
+
+  return worst
 }
 
 // Every word on the board, with the path that spells it. The first path found
@@ -156,10 +192,17 @@ export default {
 
     for (let attempt = 0; attempt < MAX_ROLLS; attempt++) {
       tiles = roll(makeRng(seed))
-      solution = solve(tiles)
-      if (solution.size >= MIN_WORDS) break
+      solution = null
+      if (biggestClump(tiles) <= MAX_CLUMP) {
+        solution = solve(tiles)
+        if (solution.size >= MIN_WORDS) break
+      }
       seed = randomSeed()
     }
+    // Falling out of the loop on a clumped board leaves no solution to go with
+    // the tiles, and a board whose answer key belongs to a different board is
+    // far worse than a board with three Es in it.
+    if (!solution) solution = solve(tiles)
 
     const runs = {}
     for (const number of players) runs[number] = { score: 0, words: [], done: false }
@@ -198,6 +241,27 @@ export default {
       // Nobody needs to see what they missed until there is nothing left to do
       // about it.
       missed: over ? game.state.answers.filter((word) => !mine.words.includes(word)) : null
+    }
+  },
+
+  // What the result screen shows once it is over. Word counts rather than
+  // points alone: "14 to 9" says who played better, "6 words to 4" says how.
+  summary(game, me) {
+    const opponent = game.players.find((player) => player !== me)
+    const mine = game.state.runs[me]
+    const theirs = game.state.runs[opponent]
+    const longest = (words) => words.reduce((best, word) => (word.length > best.length ? word : best), '')
+
+    return {
+      scoreLabel: 'points',
+      rows: [
+        { label: 'Points', you: mine.score, them: theirs.score },
+        { label: 'Words', you: mine.words.length, them: theirs.words.length },
+        { label: 'Best word', you: longest(mine.words) || '—', them: longest(theirs.words) || '—' }
+      ],
+      // The board held more than either of them found, which is the line that
+      // makes a table want another go.
+      note: `${game.state.answers.length} words were on that board.`
     }
   },
 

@@ -833,7 +833,10 @@ function endGame(room, game, winner, reason) {
       gameType: game.type,
       gameName: mod.name,
       reason,
-      ticketId: ticket?.id ?? null
+      ticketId: ticket?.id ?? null,
+      // A game that has something to say about how it went says it here. Most
+      // have nothing, and a result with no stats reads exactly as it did.
+      summary: mod.summary?.(game, number) ?? null
     }
     recomputeStatus(room, table)
     log(table, { kind: 'result', ...table.lastResult })

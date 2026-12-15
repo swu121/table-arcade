@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import scramble, { NEIGHBOURS, pathWord, scoreFor, solve, TILES } from './scramble.js'
+import scramble, { biggestClump, NEIGHBOURS, pathWord, scoreFor, solve, TILES } from './scramble.js'
 
 // A board whose letters are known, so the expected words are too.
 //   C A T S
@@ -180,4 +180,77 @@ test('a restart keeps what is left of the clock, not the time it was due', () =>
   assert.ok(restored.endsAt <= later + 90_000 + 2400)
   assert.deepEqual(restored.tiles, state.tiles)
   assert.deepEqual(restored.answers, state.answers)
+})
+
+test('a clump is the run of one letter, followed round corners', () => {
+  const plain = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P']
+  assert.equal(biggestClump(plain), 1)
+
+  // Two side by side is fine, and is the most a board is allowed.
+  const pair = [...plain]
+  pair[1] = 'A'
+  assert.equal(biggestClump(pair), 2)
+
+  // Three in a row.
+  const row = [...plain]
+  row[1] = 'A'
+  row[2] = 'A'
+  assert.equal(biggestClump(row), 3)
+
+  // Three round a corner counts the same — 0, 1 and 5 all touch.
+  const corner = [...plain]
+  corner[1] = 'A'
+  corner[5] = 'A'
+  assert.equal(biggestClump(corner), 3)
+
+  // A 2x2 block of four.
+  const block = [...plain]
+  block[1] = 'A'
+  block[4] = 'A'
+  block[5] = 'A'
+  assert.equal(biggestClump(block), 4)
+
+  // Two of a letter that do not touch are two clumps of one, not a pair.
+  const apart = [...plain]
+  apart[15] = 'A'
+  assert.equal(biggestClump(apart), 1)
+})
+
+test('a created board never shows three of the same letter touching', () => {
+  for (let i = 0; i < 40; i++) {
+    const state = scramble.create({ players: [4, 7] })
+    assert.ok(
+      biggestClump(state.tiles) <= 2,
+      `rolled ${state.tiles.join('')} with a clump of ${biggestClump(state.tiles)}`
+    )
+    // And the answer key still belongs to the tiles it came with.
+    for (const word of state.answers.slice(0, 5)) {
+      assert.ok(solve(state.tiles).has(word), `${word} is not on ${state.tiles.join('')}`)
+    }
+  }
+})
+
+test('the summary counts words and points for both tables', () => {
+  const state = scramble.create({ players: [4, 7] })
+  state.runs[4] = { score: 14, words: ['BETHEL', 'ETHYL', 'FIGHT'], done: true }
+  state.runs[7] = { score: 3, words: ['HIT'], done: true }
+
+  const summary = scramble.summary({ players: [4, 7], state }, 4)
+  assert.deepEqual(summary.rows[0], { label: 'Points', you: 14, them: 3 })
+  assert.deepEqual(summary.rows[1], { label: 'Words', you: 3, them: 1 })
+  assert.deepEqual(summary.rows[2], { label: 'Best word', you: 'BETHEL', them: 'HIT' })
+  assert.match(summary.note, /words were on that board/)
+
+  // Read from the other side, it is the same round the other way round.
+  const theirs = scramble.summary({ players: [4, 7], state }, 7)
+  assert.deepEqual(theirs.rows[0], { label: 'Points', you: 3, them: 14 })
+  assert.deepEqual(theirs.rows[2], { label: 'Best word', you: 'HIT', them: 'BETHEL' })
+})
+
+test('a table that found nothing gets a dash, not an empty cell', () => {
+  const state = scramble.create({ players: [4, 7] })
+  state.runs[4] = { score: 0, words: [], done: true }
+  state.runs[7] = { score: 0, words: [], done: true }
+  const summary = scramble.summary({ players: [4, 7], state }, 4)
+  assert.deepEqual(summary.rows[2], { label: 'Best word', you: '—', them: '—' })
 })
