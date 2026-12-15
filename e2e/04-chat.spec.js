@@ -7,7 +7,7 @@ test('a message reaches the other table, badges it, and reads back', async ({ fl
   await seatTablet(b, 6)
 
   // A thread between two tables starts with a challenge. B passes on it.
-  await challengeTable(a, 6, { game: 'Connect 4', item: 'Draft Beer' })
+  await challengeTable(a, 6, { game: 'Beer Pong', item: 'Draft Beer' })
   await expect(b.getByText('Incoming challenge')).toBeVisible()
   await b.getByRole('button', { name: 'Decline' }).click()
   await expect(a.getByText('Table 6 passed on playing for Draft Beer.')).toBeVisible()

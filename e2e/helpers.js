@@ -122,7 +122,7 @@ export const homeTile = (page, label) => page.getByRole('button', { name: new Re
 
 // From the home screen: pick the table, then a game and a stake on the wager
 // sheet. Leaves the challenger in the thread with the "Challenge sent" card.
-export async function challengeTable(page, number, { game = 'Connect 4', item = 'Truffle Fries' } = {}) {
+export async function challengeTable(page, number, { game = 'Beer Pong', item = 'Truffle Fries' } = {}) {
   await homeTile(page, 'Challenge').click()
   await expect(page.getByRole('heading', { name: 'Challenge a table' })).toBeVisible()
   await pickTableOnPlan(page, number)

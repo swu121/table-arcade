@@ -4,12 +4,17 @@ import flappy from './flappy.js'
 import stacker from './stacker.js'
 import scramble from './scramble.js'
 
-export const GAMES = [connect4, beerpong, scramble, flappy, stacker]
+export const GAMES = [beerpong, scramble, flappy, stacker]
 
-const BY_ID = new Map(GAMES.map((game) => [game.id, game]))
+// Off the menu, still resolvable. A game that was in flight when the server
+// restarted comes back by id, and a deploy is exactly when that happens — so
+// retiring one from the lineup must not strand the table playing it.
+const RETIRED = [connect4]
+
+const BY_ID = new Map([...GAMES, ...RETIRED].map((game) => [game.id, game]))
 
 export const getGame = (id) => BY_ID.get(id) ?? null
-export const DEFAULT_GAME = connect4.id
+export const DEFAULT_GAME = beerpong.id
 
 export const gameMenu = () =>
   GAMES.map(({ id, name, tagline, blurb, mode }) => ({ id, name, tagline, blurb, mode }))
