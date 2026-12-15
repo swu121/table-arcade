@@ -291,3 +291,74 @@ test('a refused claim still answers with a sync, so a tablet never hangs on conn
   const seated = await seat(north, 4)
   assert.equal(seated.self.number, 4)
 })
+
+// A party leaving under their own steam. The tablet keeps its number and goes
+// back to the launch screen, where the waiver is; everything the party said or
+// did goes with them. The tab is the exception, and the important one: a
+// tablet must not be able to cancel what the bar has already poured.
+test('a table signs itself out, taking its chat and activity but not its tab', async (t) => {
+  const server = await boot()
+  const guest = tablet(server, 'north')
+  const other = tablet(server, 'north')
+  const staff = staffScreen(server, 'north')
+  t.after(() => server.close(guest, other, staff))
+  await seat(guest, 4)
+  await seat(other, 7)
+  if (!staff.connected) await once(staff, 'connect')
+  staff.emit('staff:join')
+  await staff.staff.next()
+
+  // A night's worth of table 4: a message to 7 and a drink to the bot at 12.
+  guest.emit('chat:send', { toTable: 7, text: 'rematch?' })
+  await other.syncs.until((sync) => (sync.social?.notifications ?? []).length > 0)
+  guest.emit('gift:send', { toTable: 12, item: 'draft' })
+  const board = await staff.staff.until((p) => p.tickets.length > 0)
+  const ticketId = board.tickets[0].id
+  const busy = await staff.staff.until((p) => p.floor.find((x) => x.number === 4)?.history.length > 0)
+  assert.ok(busy.floor.find((x) => x.number === 4).history.length > 0)
+
+  guest.emit('table:signOut')
+  const out = await guest.syncs.until((sync) => sync.self && !sync.self.signedIn)
+
+  // Back to the launch screen, still table 4.
+  assert.equal(out.self.number, 4)
+  assert.equal(out.self.signedIn, false)
+  assert.equal(out.lastResult, null)
+  assert.deepEqual(out.social.notifications, [])
+
+  // Staff see a table with nothing on it — and the ticket still in the queue.
+  const after = await staff.staff.until((p) => p.floor.find((x) => x.number === 4)?.history.length === 0)
+  assert.deepEqual(after.floor.find((x) => x.number === 4).history, [])
+  assert.deepEqual(after.tickets.map((x) => x.id), [ticketId])
+
+  // The thread is gone from the other end too, not just this one.
+  const theirs = await other.syncs.until((sync) => (sync.social?.notifications ?? []).length === 0)
+  assert.deepEqual(theirs.social.notifications, [])
+
+  // Signing back in is a new party: accepted terms, empty slate.
+  guest.emit('table:signIn', { waiver: '2026-12-14' })
+  const back = await guest.syncs.until((sync) => sync.self?.signedIn)
+  assert.equal(back.self.number, 4)
+  assert.deepEqual(back.social.notifications, [])
+})
+
+// Only the table itself, and only when someone is sitting at it.
+test('signing out needs a claimed table and does nothing twice', async (t) => {
+  const server = await boot()
+  const guest = tablet(server, 'north')
+  t.after(() => server.close(guest))
+  await once(guest, 'connect')
+  await guest.syncs.next()
+
+  guest.emit('table:signOut')
+  assert.equal((await guest.errors.next()).code, 'NO_TABLE')
+
+  await seat(guest, 4)
+  guest.emit('table:signOut')
+  await guest.syncs.until((sync) => sync.self && !sync.self.signedIn)
+
+  // A second one is a no-op, not an error and not another wipe.
+  guest.emit('table:signOut')
+  const seated = await seat(guest, 4)
+  assert.equal(seated.self.signedIn, true)
+})

@@ -18,6 +18,7 @@ import { Lobby } from './screens/Lobby.jsx'
 import { Chat } from './screens/Chat.jsx'
 import { WagerSheet } from './screens/WagerSheet.jsx'
 import { GiftReveal } from './components/GiftReveal.jsx'
+import { LeaveTableDialog } from './components/LeaveTableDialog.jsx'
 import { GiftSheet } from './screens/GiftSheet.jsx'
 import { Game } from './screens/Game.jsx'
 import { Result } from './screens/Result.jsx'
@@ -159,6 +160,7 @@ function TabletApp() {
   const [reveal, setReveal] = useState(null)
   const [chatWith, setChatWith] = useState(null)
   const [setup, setSetup] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [threads, setThreads] = useState({})
   const [toast, showToast] = useToast()
 
@@ -439,6 +441,7 @@ function TabletApp() {
         mode={view}
         onPick={pickTable}
         onReset={() => setSetup(true)}
+        onLeave={() => setLeaving(true)}
         onBack={() => setView('home')}
       />
     )
@@ -450,6 +453,7 @@ function TabletApp() {
         openCount={(sync.lobby ?? []).filter((t) => t.status === 'idle').length}
         onGo={setView}
         onReset={() => setSetup(true)}
+        onLeave={() => setLeaving(true)}
         onOpenNotification={openNotification}
         onReadNotifications={() => socket.emit('notif:read')}
         onClearNotifications={() => socket.emit('notif:clear')}
@@ -460,6 +464,23 @@ function TabletApp() {
   return (
     <Shell>
       {screen}
+
+      {leaving && sync.self && (
+        <LeaveTableDialog
+          number={sync.self.number}
+          onCancel={() => setLeaving(false)}
+          onConfirm={() => {
+            socket.emit('table:signOut')
+            setLeaving(false)
+            // The next party starts at the front of the app, not wherever the
+            // last one happened to be standing when they got up.
+            setView('home')
+            setChatWith(null)
+            setWagerTarget(null)
+            setGiftTarget(null)
+          }}
+        />
+      )}
 
       {wagerTarget && (
         <WagerSheet

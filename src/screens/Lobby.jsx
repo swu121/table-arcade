@@ -36,13 +36,13 @@ function BackIcon() {
   )
 }
 
-export function Lobby({ sync, mode = 'challenge', onPick, onReset, onBack }) {
+export function Lobby({ sync, mode = 'challenge', onPick, onReset, onLeave, onBack }) {
   const self = sync.self
   const plan = sync.floorplan
   const lobby = sync.lobby ?? []
   const blocked = sync.social?.blocked ?? []
   const copy = MODES[mode] ?? MODES.challenge
-  const tableHold = useHold(onReset)
+  const tableHold = useHold(onReset, { onTap: onLeave })
 
   const { statuses, selectable, offPlan } = useMemo(() => {
     const statuses = new Map()
@@ -80,7 +80,7 @@ export function Lobby({ sync, mode = 'challenge', onPick, onReset, onBack }) {
           type="button"
           {...tableHold}
           className="panel flex items-center gap-3 px-4 py-2 text-left"
-          title="Hold to reassign this tablet"
+          title="Tap to leave this table · hold to reassign the tablet"
         >
           <span className="overline leading-none">You are</span>
           <span className="display tnum text-2xl leading-none gold-text">{pad(self.number)}</span>

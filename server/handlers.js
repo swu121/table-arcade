@@ -675,7 +675,11 @@ function deliverMessage(room, from, target, body) {
 
 // A table turning over. Nothing the last party said, ordered or played should
 // follow them out the door and greet whoever sits down next.
-function wipeTable(room, table) {
+//
+// keepTickets is the difference between a party leaving and staff clearing the
+// table. A guest can end their own night, but not cancel what the bar has
+// already poured: their tickets stay in the staff queue to be run and settled.
+function wipeTable(room, table, { keepTickets = false } = {}) {
   if (table.challengeId) cancelChallenge(room, room.challenges.get(table.challengeId), 'cancelled')
   if (table.gameId) {
     const game = room.games.get(table.gameId)
@@ -690,10 +694,12 @@ function wipeTable(room, table) {
     if (thread.messages.length) partners.add(pair.find((n) => n !== table.number))
   }
 
-  for (const [id, ticket] of room.tickets) {
-    if (ticket.owingTable === table.number || ticket.owedToTable === table.number) room.tickets.delete(id)
+  if (!keepTickets) {
+    for (const [id, ticket] of room.tickets) {
+      if (ticket.owingTable === table.number || ticket.owedToTable === table.number) room.tickets.delete(id)
+    }
+    keep(room, `clearing tickets for table ${table.number}`, () => room.repos.tickets.clearFor(room.venue.slug, table.number))
   }
-  keep(room, `clearing tickets for table ${table.number}`, () => room.repos.tickets.clearFor(room.venue.slug, table.number))
 
   table.history = []
   table.notifications = []
@@ -1034,6 +1040,18 @@ function onConnection(room, socket) {
     table.waiver = typeof waiver === 'string' ? { version: waiver.slice(0, 32), at: table.seatedAt } : null
     log(table, { kind: 'seated', waiver: table.waiver?.version ?? null })
     recomputeStatus(room, table)
+    syncAll(room)
+  })
+
+  // The other end of table:signIn: the party says they are done. The tablet
+  // keeps its number and goes back to the launch screen, where the next party
+  // has to accept the waiver before anything is theirs to use.
+  socket.on('table:signOut', () => {
+    const table = currentTable(room, socket)
+    if (!table) return fail(socket, 'NO_TABLE', 'Claim a table first.')
+    if (!table.signedIn) return
+
+    wipeTable(room, table, { keepTickets: true })
     syncAll(room)
   })
 

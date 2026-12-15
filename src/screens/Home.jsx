@@ -52,12 +52,13 @@ export function Home({
   openCount,
   onGo,
   onReset,
+  onLeave,
   onOpenNotification,
   onReadNotifications,
   onClearNotifications
 }) {
   const unreadMessages = Object.values(social.unread ?? {}).reduce((sum, n) => sum + n, 0)
-  const tableHold = useHold(onReset)
+  const tableHold = useHold(onReset, { onTap: onLeave })
 
   return (
     <div className="relative z-10 flex h-full flex-col overflow-hidden">
@@ -68,7 +69,7 @@ export function Home({
             type="button"
             {...tableHold}
             className="panel flex items-center gap-3 px-4 py-2 text-left"
-            title="Hold to reassign this tablet"
+            title="Tap to leave this table · hold to reassign the tablet"
           >
             <span className="overline leading-none">You are</span>
             <span className="display tnum text-2xl leading-none gold-text">{pad(self.number)}</span>
