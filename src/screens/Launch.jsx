@@ -21,7 +21,7 @@ export function Launch({ self, onSignIn, onSetup }) {
       <div className="anim-fade-up flex flex-col items-center gap-3">
         <Mark size={44} />
         <h1 className="display text-center text-[clamp(1.6rem,5vw,2.2rem)] leading-none">
-          <span className="text-chalk">Table</span> <span className="gold-text">Arcade</span>
+          <span className="text-chalk">No</span><span className="gold-text">Flex</span>
         </h1>
       </div>
 

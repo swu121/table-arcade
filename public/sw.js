@@ -11,7 +11,7 @@
 // Registered as /sw.js?v=<build>, so a deploy changes this script's URL and the
 // browser installs the new one instead of reusing the old bytes.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev'
-const CACHE = `table-arcade-${VERSION}`
+const CACHE = `noflex-${VERSION}`
 
 // Vite hashes these into their filenames, so a given URL's contents never
 // change and cache-first is always right. Fonts and icons are static too.

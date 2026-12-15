@@ -21,7 +21,7 @@ function buildVersion() {
 
 function versionFile(version) {
   return {
-    name: 'table-arcade-version',
+    name: 'noflex-version',
     writeBundle(options) {
       fs.writeFileSync(path.join(options.dir, 'version.json'), JSON.stringify({ version }))
     }

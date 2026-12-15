@@ -16,7 +16,7 @@ export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/
 
 export const defaultRequirePairing = () => process.env.NODE_ENV === 'production'
 
-const DEFAULT_VENUES = [{ slug: 'demo', name: 'Table Arcade' }]
+const DEFAULT_VENUES = [{ slug: 'demo', name: 'NoFlex' }]
 
 // An empty store — no venues.json yet, or a database that hasn't been seeded —
 // is the single-venue demo, not a server with nowhere to land.

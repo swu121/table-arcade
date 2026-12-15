@@ -226,7 +226,7 @@ contract('memory', async (t) => {
 })
 
 function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'table-arcade-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'noflex-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   return dir
 }

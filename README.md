@@ -1,4 +1,4 @@
-# Table Arcade
+# NoFlex
 
 Tablet games for a bar, played table against table. You claim a table number, challenge
 another table on the floor plan, and pick something off the menu to play for. The loser's

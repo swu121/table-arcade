@@ -16,7 +16,7 @@ import { loginHandler } from './staff.js'
 
 // One venue to start with; every other one in these tests is created through
 // the admin API on the running server, which is the whole point of it.
-const VENUES = [{ slug: 'demo', name: 'Table Arcade', botTables: [12], requirePairing: false }]
+const VENUES = [{ slug: 'demo', name: 'NoFlex', botTables: [12], requirePairing: false }]
 
 const OPERATOR = { email: 'ops@example.com', password: 'correct horse staple' }
 const OPERATOR_HASH = await hashPassword(OPERATOR.password)
@@ -123,7 +123,7 @@ function inbox(socket, event) {
 }
 
 function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'table-arcade-admin-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'noflex-admin-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   return dir
 }
@@ -252,7 +252,7 @@ test('a new name and a new menu reach a live room on the next sync', async (t) =
   const tablet = server.client('demo')
   assert.equal(await tablet.outcome, 'connect')
   const first = await tablet.syncs.next()
-  assert.equal(first.venue.name, 'Table Arcade')
+  assert.equal(first.venue.name, 'NoFlex')
 
   const next = tablet.syncs.next()
   const res = await server.api('PATCH', '/venues/demo', {

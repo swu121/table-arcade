@@ -9,7 +9,7 @@ export const BASE_URL = `http://localhost:${PORT}`
 
 // A fixed path rather than mkdtemp: the specs need to find the floor plan the
 // staff editor wrote, and the launcher wipes it at the start of every run.
-export const DATA_DIR = path.join(os.tmpdir(), 'table-arcade-e2e')
+export const DATA_DIR = path.join(os.tmpdir(), 'noflex-e2e')
 
 // Three venues. `demo` keeps the default menu and bot tables; `annex` has no
 // bots, so its floor is empty until a tablet sits down. Pairing is off for
@@ -17,7 +17,7 @@ export const DATA_DIR = path.join(os.tmpdir(), 'table-arcade-e2e')
 // and those specs drive the floor, not the gate. `gated` is the exception,
 // and exists only so 11-gate.spec.js has a handshake that gets refused.
 export const VENUES = [
-  { slug: 'demo', name: 'Table Arcade', requirePairing: false },
+  { slug: 'demo', name: 'NoFlex', requirePairing: false },
   { slug: 'annex', name: 'The Annex', botTables: [], requirePairing: false },
   { slug: 'gated', name: 'The Gate', botTables: [], requirePairing: true }
 ]

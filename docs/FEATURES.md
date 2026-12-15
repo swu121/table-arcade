@@ -1,4 +1,4 @@
-# Table Arcade — feature reference
+# NoFlex — feature reference
 
 Every table in the bar has a tablet. A table claims its number, sees the rest of the room on
 a floor plan, and challenges another table to a game with a menu item on the line. The loser's

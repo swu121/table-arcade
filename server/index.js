@@ -149,7 +149,7 @@ httpServer.listen(PORT, '0.0.0.0', () => {
   const dev = process.env.NODE_ENV !== 'production'
   const clientPort = dev ? 5173 : PORT
   const storage = repos.backend === 'postgres' ? 'postgres' : `${repos.backend} (${dataDir})`
-  console.log(`\n  TABLE ARCADE  ·  ${dev ? 'development' : 'production'}  ·  build ${version}  ·  storage: ${storage}`)
+  console.log(`\n  NOFLEX  ·  ${dev ? 'development' : 'production'}  ·  build ${version}  ·  storage: ${storage}`)
   reportAdminMode(console.log)
   if (adminEnabled()) console.log(`    admin    http://localhost:${clientPort}/admin`)
   console.log('')

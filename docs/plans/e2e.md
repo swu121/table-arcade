@@ -16,7 +16,7 @@ or the venue routing shows up as a failing test rather than a broken demo.
 
 Playwright's `webServer` runs `node e2e/serve.mjs`, which:
 
-1. wipes and recreates `$TMPDIR/table-arcade-e2e` and writes a `venues.json` with two
+1. wipes and recreates `$TMPDIR/noflex-e2e` and writes a `venues.json` with two
    venues — `demo` (the defaults, bots at 12/17/20) and `annex` (no bots);
 2. runs `vite build`;
 3. starts `server/index.js` with `PORT=3457 NODE_ENV=production DATA_DIR=<that dir>`.

@@ -103,7 +103,7 @@ function AdminLogin({ onSignedIn }) {
       <div className="anim-fade-up flex flex-col items-center gap-4">
         <Mark size={54} />
         <h1 className="display text-center text-[clamp(2.4rem,9vw,3.4rem)]">
-          <span className="text-chalk">Table</span> <span className="gold-text">Arcade</span>
+          <span className="text-chalk">No</span><span className="gold-text">Flex</span>
         </h1>
       </div>
 

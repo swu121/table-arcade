@@ -31,7 +31,7 @@ export function Wordmark({ className = '', size = 'text-xl' }) {
     <div className={`flex items-center gap-2.5 ${className}`}>
       <Mark size={32} />
       <div className={`display ${size} leading-none`}>
-        <span className="text-chalk">Table</span> <span className="gold-text">Arcade</span>
+        <span className="text-chalk">No</span><span className="gold-text">Flex</span>
       </div>
     </div>
   )
