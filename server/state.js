@@ -75,6 +75,9 @@ export function makeTable(number, isBot = false) {
     // it. Until a party signs in, the table is dark to the rest of the floor.
     signedIn: isBot,
     seatedAt: isBot ? Date.now() : null,
+    // Which version of the terms the party on this tablet accepted, and when.
+    // A bot table never saw the screen, so it never accepted anything.
+    waiver: null,
     // Everything this table did tonight, newest first, for the staff view.
     // Chat is deliberately absent: staff can see that tables talk, not what about.
     history: [],

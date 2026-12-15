@@ -384,7 +384,11 @@ function TabletApp() {
     )
   } else if (!sync.self || !sync.self.signedIn) {
     screen = (
-      <Launch self={sync.self} onSignIn={() => socket.emit('table:signIn')} onSetup={() => setSetup(true)} />
+      <Launch
+        self={sync.self}
+        onSignIn={(waiver) => socket.emit('table:signIn', { waiver })}
+        onSetup={() => setSetup(true)}
+      />
     )
   } else if (sync.lastResult) {
     screen = (

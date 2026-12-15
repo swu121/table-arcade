@@ -92,6 +92,9 @@ export async function claimTable(page, number) {
 }
 
 export async function tapToPlay(page) {
+  // Play is behind the waiver: the button stays disabled until the party
+  // ticks the box on the launch screen (src/screens/Waiver.jsx).
+  await page.getByRole('checkbox').click()
   await page.getByRole('button', { name: /Tap to play/ }).click()
   await expect(homeScreen(page)).toBeVisible()
 }

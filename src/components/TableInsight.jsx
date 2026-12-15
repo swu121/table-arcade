@@ -13,7 +13,7 @@ function describe(entry) {
   const other = entry.otherTable ?? entry.opponent
   switch (entry.kind) {
     case 'seated':
-      return 'Claimed the tablet'
+      return entry.waiver ? `Claimed the tablet · terms ${entry.waiver}` : 'Claimed the tablet'
     case 'returned':
       return 'Came back online'
     case 'left':

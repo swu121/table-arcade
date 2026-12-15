@@ -706,6 +706,7 @@ function wipeTable(room, table) {
   // screen and the table goes dark until the next one sits down.
   table.signedIn = false
   table.seatedAt = null
+  table.waiver = null
   recomputeStatus(room, table)
 
   // The other end of every wiped thread is still holding its own copy, and its
@@ -1019,7 +1020,10 @@ function onConnection(room, socket) {
     syncAll(room)
   })
 
-  socket.on('table:signIn', () => {
+  // The waiver version comes from the tablet, which is reason enough not to
+  // trust it for anything but the receipt: it says which terms were on screen
+  // when the party tapped, so a later dispute has something to point at.
+  socket.on('table:signIn', ({ waiver } = {}) => {
     const number = socket.data.tableNumber
     const table = number ? room.tables.get(number) : null
     if (!table || table.socketId !== socket.id) return fail(socket, 'NO_TABLE', 'Claim a table first.')
@@ -1027,7 +1031,8 @@ function onConnection(room, socket) {
 
     table.signedIn = true
     table.seatedAt = Date.now()
-    log(table, { kind: 'seated' })
+    table.waiver = typeof waiver === 'string' ? { version: waiver.slice(0, 32), at: table.seatedAt } : null
+    log(table, { kind: 'seated', waiver: table.waiver?.version ?? null })
     recomputeStatus(room, table)
     syncAll(room)
   })
