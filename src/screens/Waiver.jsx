@@ -3,16 +3,12 @@
 // owns the real text. Bump WAIVER_VERSION whenever that text changes — the
 // version travels with the acceptance, so a receipt says *which* terms a table
 // agreed to rather than just that they agreed to something.
-export const WAIVER_VERSION = '2026-12-14'
+export const WAIVER_VERSION = '2026-12-14.2'
 
 const SECTIONS = [
   {
     head: 'What you are agreeing to',
     body: 'This tablet runs games, chat, and gift-sending between tables. Using it is optional. Tell a server if you would rather the table stayed off the floor.'
-  },
-  {
-    head: 'Games played with real objects',
-    body: 'Some games ask you to throw, stack, or slide real things at a real table. You take part at your own risk, you are responsible for your own balance and your own aim, and you agree not to throw anything at another guest or at staff.'
   },
   {
     head: 'Drinks and your tab',
@@ -111,7 +107,7 @@ export function WaiverConsent({ accepted, onToggle, onOpen }) {
         >
           terms and conditions
         </button>
-        <span>, including the house rules for games played with real drinks.</span>
+        <span>, including how drinks sent from this tablet are charged.</span>
       </p>
     </div>
   )
