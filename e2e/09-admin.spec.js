@@ -33,14 +33,14 @@ test('an operator signs in, creates a venue, and pairs its first tablet', async 
   await admin.getByRole('button', { name: 'Sign in' }).click()
 
   const venues = admin.getByRole('list', { name: 'Venues' }).getByRole('listitem')
-  await expect(venues).toHaveCount(2)
+  await expect(venues).toHaveCount(3)
 
   // A venue nobody put in a file: the slug is suggested from the name.
   await admin.getByLabel('Venue name').fill(ADMIN_VENUE.name)
   await expect(admin.getByLabel('Address')).toHaveValue(ADMIN_VENUE.slug)
   await admin.getByRole('button', { name: 'Create venue' }).click()
 
-  await expect(venues).toHaveCount(3)
+  await expect(venues).toHaveCount(4)
   await expect(admin.getByRole('heading', { name: ADMIN_VENUE.name })).toBeVisible()
 
   // Nothing was restarted: a tablet asking for the new address gets the

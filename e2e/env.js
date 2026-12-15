@@ -11,13 +11,15 @@ export const BASE_URL = `http://localhost:${PORT}`
 // staff editor wrote, and the launcher wipes it at the start of every run.
 export const DATA_DIR = path.join(os.tmpdir(), 'table-arcade-e2e')
 
-// Two venues, so cross-venue isolation can be tested. `demo` keeps the default
-// menu and bot tables; `annex` has no bots, so its floor is empty until a
-// tablet sits down. Pairing is off: the server runs in production mode here,
-// where it is on by default, and these specs drive the floor, not the gate.
+// Three venues. `demo` keeps the default menu and bot tables; `annex` has no
+// bots, so its floor is empty until a tablet sits down. Pairing is off for
+// both: the server runs in production mode here, where it is on by default,
+// and those specs drive the floor, not the gate. `gated` is the exception,
+// and exists only so 11-gate.spec.js has a handshake that gets refused.
 export const VENUES = [
   { slug: 'demo', name: 'Table Arcade', requirePairing: false },
-  { slug: 'annex', name: 'The Annex', botTables: [], requirePairing: false }
+  { slug: 'annex', name: 'The Annex', botTables: [], requirePairing: false },
+  { slug: 'gated', name: 'The Gate', botTables: [], requirePairing: true }
 ]
 
 // The platform operator. The launcher hashes this password into

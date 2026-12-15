@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { socket, TABLE_KEY } from './socket.js'
+import { socket, takeRefusal, TABLE_KEY } from './socket.js'
 import { route, redirectToDefault } from './venue.js'
 import { useWakeLock } from './useWakeLock.js'
 import { useReloadPolicy } from './lib/reload.js'
@@ -101,6 +101,11 @@ function useGate() {
     socket.on('connect_error', onError)
     socket.on('device:revoked', onRevoked)
     socket.on('staff:signedOut', onSignedOut)
+    // The socket starts connecting the moment its module loads, so the refusal
+    // this effect exists to catch may already have been and gone. socket.js
+    // held on to it; acting on it here is the same as having heard it live.
+    const held = takeRefusal()
+    if (held) onError({ message: held })
     return () => {
       socket.off('connect_error', onError)
       socket.off('device:revoked', onRevoked)
@@ -109,10 +114,12 @@ function useGate() {
   }, [])
   const paired = useCallback(() => {
     setUnpaired(false)
+    takeRefusal()
     socket.connect()
   }, [])
   const signedIn = useCallback(() => {
     setSignedOut(null)
+    takeRefusal()
     socket.connect()
   }, [])
   const signOut = useCallback(() => {
