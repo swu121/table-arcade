@@ -4,12 +4,14 @@ import { Connect4 } from './games/Connect4.jsx'
 import { BeerPong } from './games/BeerPong.jsx'
 import { Flappy } from './games/Flappy.jsx'
 import { Stacker } from './games/Stacker.jsx'
+import { Scramble } from './games/Scramble.jsx'
 
 const SCREENS = {
   connect4: Connect4,
   beerpong: BeerPong,
   flappy: Flappy,
-  stacker: Stacker
+  stacker: Stacker,
+  scramble: Scramble
 }
 
 function ReconnectOverlay({ game, onClaimWin }) {

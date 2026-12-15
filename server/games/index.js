@@ -2,8 +2,9 @@ import connect4 from './connect4.js'
 import beerpong from './beerpong.js'
 import flappy from './flappy.js'
 import stacker from './stacker.js'
+import scramble from './scramble.js'
 
-export const GAMES = [connect4, beerpong, flappy, stacker]
+export const GAMES = [connect4, beerpong, scramble, flappy, stacker]
 
 const BY_ID = new Map(GAMES.map((game) => [game.id, game]))
 

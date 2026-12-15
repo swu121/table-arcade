@@ -78,11 +78,41 @@ function Stacker({ a, b }) {
   )
 }
 
+// A grid with a path drawn through it — the gesture, not the letters, since
+// letters at 32px are a smudge.
+function Scramble({ a, b }) {
+  return (
+    <>
+      <rect x="4.6" y="4.6" width="22.8" height="22.8" rx="3.2" fill={a} opacity="0.16" />
+      <g fill={a} opacity="0.5">
+        <rect x="7.2" y="7.2" width="5.2" height="5.2" rx="1.2" />
+        <rect x="19.6" y="7.2" width="5.2" height="5.2" rx="1.2" />
+        <rect x="7.2" y="19.6" width="5.2" height="5.2" rx="1.2" />
+      </g>
+      <g fill={a}>
+        <rect x="13.4" y="7.2" width="5.2" height="5.2" rx="1.2" />
+        <rect x="13.4" y="13.4" width="5.2" height="5.2" rx="1.2" />
+        <rect x="19.6" y="19.6" width="5.2" height="5.2" rx="1.2" />
+      </g>
+      <path
+        d="M16 9.8v6.2l6.2 6.2"
+        stroke={b}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <circle cx="16" cy="9.8" r="1.7" fill={b} />
+    </>
+  )
+}
+
 const ICONS = {
   connect4: Connect4,
   beerpong: BeerPong,
   flappy: Flappy,
-  stacker: Stacker
+  stacker: Stacker,
+  scramble: Scramble
 }
 
 export function GameIcon({ name, size = 32, a = GOLD, b = CHALK, className = '' }) {
